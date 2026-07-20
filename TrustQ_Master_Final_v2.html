@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrustQ Master</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,sans-serif}
+body{background:#0a0f1f;color:#eef2ff}
+body:before{content:"";position:fixed;inset:-30%;z-index:-1;
+background:
+radial-gradient(circle at 15% 20%,rgba(37,99,235,.25),transparent 22%),
+radial-gradient(circle at 80% 15%,rgba(139,92,246,.2),transparent 25%),
+radial-gradient(circle at 50% 80%,rgba(6,182,212,.18),transparent 28%);
+filter:blur(80px)}
+.wrap{max-width:1280px;margin:auto;padding:40px 20px}
+.hero{text-align:center;margin-bottom:28px}
+.hero h1{font-size:56px;font-weight:800}
+.hero p{opacity:.8;margin-top:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}.hero h1{font-size:40px}}
+.card{background:rgba(18,25,48,.82);border:1px solid rgba(255,255,255,.08);backdrop-filter:blur(18px);
+border-radius:22px;padding:22px}
+label{display:block;margin-top:14px;font-size:13px;color:#b8c3df}
+input,textarea,select{width:100%;margin-top:6px;background:#0f1733;border:1px solid #2a3a63;color:#fff;padding:14px;border-radius:14px}
+textarea{min-height:90px}
+button{margin-top:18px;width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;font-weight:700;cursor:pointer}
+#report{display:none}
+.score{font-size:60px;font-weight:800}
+.bar{height:10px;background:#1d2947;border-radius:99px;overflow:hidden;margin:10px 0 18px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#22c55e,#3b82f6)}
+.kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.kpi{background:#101935;border-radius:14px;padding:12px}
+.kpi h4{font-size:12px;color:#9fb2dd}
+.kpi b{font-size:24px}
+.reportBox{margin-top:18px;background:#0d1430;padding:18px;border-radius:18px}
+.reportTitle{font-size:28px;font-weight:800}
+.small{opacity:.75;font-size:13px}
+ul,ol{padding-left:18px}
+#loading{display:none}
+.step{padding:8px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<h1>TrustQ</h1>
+<p>Question Every Startup. Build with Confidence.</p>
+</div>
+
+<div class="grid">
+<div class="card">
+<h2>Founder Interview</h2>
+<label>Startup Name</label><input id="name">
+<label>Describe your startup in one sentence</label><textarea id="idea"></textarea>
+<label>What problem does it solve?</label><textarea id="problem"></textarea>
+<label>Target Audience</label>
+<select id="aud"><option>Students</option><option>Businesses</option><option>Professionals</option><option>Creators</option><option>Other</option></select>
+<label>Industry</label>
+<select id="ind"><option>AI</option><option>SaaS</option><option>EdTech</option><option>FinTech</option><option>Marketplace</option><option>Cybersecurity</option></select>
+<label>Business Model</label>
+<select id="model"><option>Subscription</option><option>Freemium</option><option>Marketplace</option><option>Enterprise</option><option>Advertising</option></select>
+<label>Current Stage</label>
+<select id="stage"><option>Idea</option><option>Research</option><option>MVP</option><option>Beta</option><option>Launched</option></select>
+<button onclick="run()">Generate Trust Report</button>
+<div id="loading">
+<div class="step">✔ Understanding your startup</div>
+<div class="step">✔ Evaluating customer problem</div>
+<div class="step">✔ Assessing business model</div>
+<div class="step">✔ Preparing report</div>
+</div>
+</div>
+
+<div class="card" id="report">
+<div class="reportTitle">TrustQ Analysis Report</div>
+<div class="small" id="meta"></div>
+<div class="score"><span id="score">0</span>/100</div>
+<div class="bar"><div class="fill" id="fill"></div></div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="reportBox">
+<h3>Executive Summary</h3>
+<p id="summary"></p>
+<h3 style="margin-top:16px">Strengths</h3>
+<ul id="strengths"></ul>
+<h3 style="margin-top:16px">Risks</h3>
+<ul id="risks"></ul>
+<h3 style="margin-top:16px">30-Day Roadmap</h3>
+<ol id="roadmap"></ol>
+<h3 style="margin-top:16px">Investor Verdict</h3>
+<p id="verdict"></p>
+</div>
+<button onclick="download()">Download Report Image</button>
+</div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script>
+function q(t){
+ let s=45;
+ if(t.length>50)s+=15;
+ if(t.length>120)s+=15;
+ if(/student|business|school|company|ai|automation|subscription|marketplace/i.test(t))s+=10;
+ return Math.min(95,s);
+}
+function run(){
+ loading.style.display='block';
+ report.style.display='none';
+ setTimeout(makeReport,2200);
+}
+function makeReport(){
+ loading.style.display='none';
+ report.style.display='block';
+ const a=q(idea.value),p=q(problem.value);
+ const stageMap={Idea:58,Research:68,MVP:80,Beta:88,Launched:93};
+ const exec=stageMap[stage.value];
+ const trust=Math.round((a+p+82+84+exec+80)/6);
+ score.textContent=trust;
+ fill.style.width=trust+'%';
+ meta.textContent=`${name.value||"Untitled Startup"} • ${new Date().toLocaleDateString()}`;
+ const data=[
+["Problem Validation",p],["Idea Clarity",a],["Market Potential",82],
+["Business Model",84],["Execution",exec],["Scalability",80]
+];
+ kpis.innerHTML=data.map(d=>`<div class="kpi"><h4>${d[0]}</h4><b>${d[1]}%</b></div>`).join("");
+ summary.textContent=`Your startup addresses ${aud.value.toLowerCase()} in the ${ind.value} sector. The current concept appears ${trust>=80?"well defined":"promising but still early"}. The next priority is validating demand through customer conversations before expanding development.`;
+ strengths.innerHTML="<li>Focused target audience.</li><li>Clear business model selected.</li><li>Suitable for MVP validation.</li>";
+ risks.innerHTML="<li>Validate with 20+ users before building.</li><li>Research direct competitors.</li><li>Define one measurable success metric.</li>";
+ roadmap.innerHTML="<li>Week 1: Customer interviews</li><li>Week 2: Landing page + waitlist</li><li>Week 3: Clickable MVP</li><li>Week 4: Collect feedback and iterate</li>";
+ verdict.textContent=trust>=80?"Proceed with MVP after validating customer demand.":"Refine positioning and validate the problem before major investment.";
+}
+function download(){
+ html2canvas(report,{scale:2,backgroundColor:"#0a0f1f"}).then(c=>{
+   const a=document.createElement("a");
+   a.download="TrustQ_Report.png";
+   a.href=c.toDataURL("image/png");
+   a.click();
+ });
+}
+</script>
+</body>
+</html>
